@@ -115,6 +115,21 @@ th, td {
 th {
     background: rgba(255,255,255,0.15);
 }
+
+/* Fee Button */
+.pay-btn {
+    padding: 10px 20px;
+    background: #4cc9f0;
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.status-paid { color: #00ff99; font-weight: bold; }
+.status-pending { color: #ff6363; font-weight: bold; }
+
 </style>
 </head>
 
@@ -123,19 +138,39 @@ th {
 <script>
 /* ---------------- LOAD LOGGED-IN STUDENT DATA ---------------- */
 document.addEventListener("DOMContentLoaded", () => {
-    const user = JSON.parse(localStorage.getItem("loggedInUser"));
-
-    if (!user) {
-        window.location.href = "login.html";
-        return;
-    }
+    const user = JSON.parse(localStorage.getItem("loggedInUser")) || {
+        name: "John Doe",
+        username: "john123",
+        email: "john@example.com",
+        phone: "9876543210",
+        address: "Hyderabad",
+        branch: "CSE",
+        specialization: "Artificial Intelligence & Machine Learning",
+        semester: "3",
+        feeStatus: "Pending"
+    };
 
     document.getElementById("student-name").textContent = user.name;
     document.getElementById("student-username").textContent = user.username;
     document.getElementById("student-email").textContent = user.email;
     document.getElementById("student-phone").textContent = user.phone;
     document.getElementById("student-address").textContent = user.address;
+
+    document.getElementById("student-branch").textContent = user.branch;
+    document.getElementById("student-specialization").textContent = user.specialization;
+    document.getElementById("student-semester").textContent = user.semester;
+
+    document.getElementById("fee-status").textContent = user.feeStatus;
+    document.getElementById("fee-status").className =
+        user.feeStatus === "Paid" ? "status-paid" : "status-pending";
 });
+
+/* Fee Payment Handler */
+function payFees() {
+    document.getElementById("fee-status").textContent = "Paid";
+    document.getElementById("fee-status").className = "status-paid";
+    alert("Fee payment successful!");
+}
 </script>
 
 <div class="dashboard">
@@ -145,7 +180,6 @@ document.addEventListener("DOMContentLoaded", () => {
         <ul>
             <li data-section="dashboard">Dashboard</li>
             <li data-section="student">Student</li>
-            <li data-section="teacher">Teacher</li>
             <li data-section="academic">Academic</li>
             <li data-section="attendance">Attendance</li>
             <li data-section="exam">Exam Schedule</li>
@@ -153,8 +187,8 @@ document.addEventListener("DOMContentLoaded", () => {
             <li data-section="messages">Messages</li>
             <li data-section="media">Media</li>
             <li data-section="online-exam">Online Exam</li>
-            <li data-section="chat">Chat</li>
             <li data-section="books">Books</li>
+            <li data-section="fees">Fee Payment</li>
         </ul>
     </aside>
 
@@ -183,20 +217,75 @@ document.addEventListener("DOMContentLoaded", () => {
             <p><strong>Phone:</strong> <span id="student-phone"></span></p>
             <p><strong>Address:</strong> <span id="student-address"></span></p>
         </div>
+  <!-- COURSE REGISTRATION -->
+<div id="course-register" class="section">
+    <h2>Course Registration</h2>
 
-        <!-- TEACHER -->
-        <div id="teacher" class="section">
-            <h2>Teacher Info</h2>
-            <p><strong>Name:</strong> Mrs. Anitha Sharma</p>
-            <p><strong>Subject:</strong> Computer Science</p>
-            <p><strong>Experience:</strong> 8 Years</p>
-        </div>
+    <h3>Available Courses</h3>
+
+    <table>
+        <tr>
+            <th>Course</th>
+            <th>Code</th>
+            <th>Total Seats</th>
+            <th>Remaining</th>
+            <th>Waiting List</th>
+            <th>Action</th>
+        </tr>
+
+        <tr>
+            <td>Data Structures</td>
+            <td>CSE202</td>
+            <td>3</td>
+            <td id="seat-CSE202">3</td>
+            <td id="wait-CSE202">0</td>
+            <td><button class="register-btn" onclick="registerCourse('Data Structures','CSE202')">Register</button></td>
+        </tr>
+
+        <tr>
+            <td>Operating Systems</td>
+            <td>CSE204</td>
+            <td>2</td>
+            <td id="seat-CSE204">2</td>
+            <td id="wait-CSE204">0</td>
+            <td><button class="register-btn" onclick="registerCourse('Operating Systems','CSE204')">Register</button></td>
+        </tr>
+
+        <tr>
+            <td>Computer Networks</td>
+            <td>CSE205</td>
+            <td>1</td>
+            <td id="seat-CSE205">1</td>
+            <td id="wait-CSE205">0</td>
+            <td><button class="register-btn" onclick="registerCourse('Computer Networks','CSE205')">Register</button></td>
+        </tr>
+
+        <tr>
+            <td>DBMS</td>
+            <td>CSE210</td>
+            <td>2</td>
+            <td id="seat-CSE210">2</td>
+            <td id="wait-CSE210">0</td>
+            <td><button class="register-btn" onclick="registerCourse('DBMS','CSE210')">Register</button></td>
+        </tr>
+    </table>
+
+    <h3 style="margin-top:25px;">Registered Courses</h3>
+    <ul id="registered-course-list"></ul>
+
+    <h3 style="margin-top:25px;">Waiting List</h3>
+    <ul id="waiting-course-list"></ul>
+</div>
+
+
 
         <!-- ACADEMIC -->
         <div id="academic" class="section">
             <h2>Academic Details</h2>
-            <p>Program: B.Tech CSE</p>
-            <p>Semester: 3</p>
+            <p><strong>Program:</strong> B.Tech</p>
+            <p><strong>Branch:</strong> <span id="student-branch"></span></p>
+            <p><strong>Specialization:</strong> <span id="student-specialization"></span></p>
+            <p><strong>Semester:</strong> <span id="student-semester"></span></p>
         </div>
 
         <!-- ATTENDANCE -->
@@ -269,15 +358,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <p><strong>Active Test:</strong> Data Structures</p>
             <p><strong>Duration:</strong> 45 Minutes</p>
 
-            <button style="
-                padding:10px 20px;
-                border:none;
-                background:#4cc9f0;
-                border-radius:10px;
-                cursor:pointer;
-                color:#fff;">
-                Start Test
-            </button>
+            <button class="pay-btn">Start Test</button>
         </div>
 
         <!-- BOOKS -->
@@ -288,8 +369,67 @@ document.addEventListener("DOMContentLoaded", () => {
             <p>Python Crash Course — Available</p>
         </div>
 
-    </main>
+       <!-- FEES -->
+<div id="fees" class="section">
+    <h2>Fee Payment</h2>
+
+    <p><strong>Total Tuition Fee:</strong> ₹ 95,000</p>
+    <p><strong>Current Status:</strong> <span id="fee-status" class="status-pending">Pending</span></p>
+
+    <hr style="border-color: rgba(255,255,255,0.2); margin: 20px 0;">
+
+    <h3>Payment Details</h3>
+
+    <div style="margin-bottom: 15px;">
+        <label><strong>Payment Process Name:</strong></label><br>
+        <input id="pay-name" type="text" placeholder="Enter name (e.g., Tuition Fee)" 
+            style="width: 60%; padding: 10px; border-radius: 8px; border: none;">
+    </div>
+
+    <div style="margin-bottom: 15px;">
+        <label><strong>Payment ID:</strong></label><br>
+        <input id="pay-id" type="text" readonly 
+            style="width: 60%; padding: 10px; border-radius: 8px; border: none; 
+                   background: rgba(255,255,255,0.2); color: #bbb;">
+    </div>
+
+    <div style="margin-bottom: 15px;">
+        <label><strong>Your Phone Number:</strong></label><br>
+        <input id="pay-phone" type="text" placeholder="Enter mobile number" 
+            style="width: 60%; padding: 10px; border-radius: 8px; border: none;">
+    </div>
+
+    <div style="margin-bottom: 15px;">
+        <label><strong>Total Fee to Pay:</strong></label><br>
+        <input id="total-fee" type="number" value="95000" 
+            style="width: 60%; padding: 10px; border-radius: 8px; border: none;">
+    </div>
+
+    <div style="margin-bottom: 15px;">
+        <label><strong>Amount Paying Now:</strong></label><br>
+        <input id="amount-pay" type="number" placeholder="Enter amount" 
+            style="width: 60%; padding: 10px; border-radius: 8px; border: none;">
+    </div>
+
+    <div style="margin-bottom: 15px;">
+        <label><strong>Select Bank:</strong></label><br>
+        <select id="bank-selection" 
+            style="width: 60%; padding: 10px; border-radius: 8px; border: none;">
+            <option value="">-- Choose Bank --</option>
+            <option value="SBI">State Bank of India (SBI)</option>
+            <option value="HDFC">HDFC Bank</option>
+            <option value="ICICI">ICICI Bank</option>
+            <option value="AXIS">Axis Bank</option>
+        </select>
+    </div>
+
+    <button class="pay-btn" onclick="submitPayment()">Proceed to Pay</button>
+
+    <p id="payment-success" style="color:#00ff99; font-size:18px; display:none; margin-top:20px;">
+        ✔ Payment Successful! Thank you.
+    </p>
 </div>
+
 
 <script>
 /* ---------------- SIDEBAR NAVIGATION ---------------- */
